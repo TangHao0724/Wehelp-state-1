@@ -46,7 +46,7 @@ app.add_middleware(
 @app.get("/",response_class=HTMLResponse)
 def home(request: Request):
     data ={
-        "sitetitle": "主頁",
+        "sitetitle": "主頁", 
         "title":"歡迎光臨，請輸入帳號密碼",
         "is_home":True,
         "is_login":False,
