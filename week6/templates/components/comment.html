@@ -1,0 +1,168 @@
+<div class="w-1/5 bg-stone-500 h-screen flex flex-col items-center">
+        <div class="flex flex-col mt-80 items-center gap-3">
+            <h1 class="text-2xl ml-2 text-stone-100 ">
+            {{data.title}}
+            </h1>
+            <a href="/logout" class="bg-slate-400 px-6 py-1 rounded-sm text-center text-2xl hover:bg-slate-300 active:bg-slate-800 text-slate-800 hover:text-slate-800 active:text-slate-200 font-bold  ">
+                <span>登出並回到首頁</span>
+            </a>
+        </div>
+</div>
+<div class="w-4/5 flex flex-col h-screen">
+    <section class="flex flex-col h-11/12 overflow-y-auto" id="message-section">
+    </section>
+    <section class=" h-1/12 bg-stone-300 flex flex-row">
+            <input id="content" name="content" type="text" placeholder= "{{ data.content }}" class="border-1 rounded-sm w-11/12  m-4 text-3xl p-2">
+            <button id="send"class="bg-slate-400 px-6 py-1 text-2xl rounded-sm w-1/12 m-4 hover:bg-slate-300 text-slate-800 active:bg-slate-800 active:text-slate-300 font-bold ">
+                    送出
+            </button>
+    </section>
+    
+</div>
+<!-- <dialog id="dialog" class="left-1/2 top-1/3 border-1 p-4 rounded-sm">
+        <p class="text-2xl">確認要移除嗎？！</p>
+        <form method="dialog" class="flex flex-row items-center gap-3 mt-2">
+            <button value="cancel" class="bg-slate-400 px-10 py-1 text-lg rounded-sm  m-2 hover:bg-slate-300 text-slate-800 active:bg-slate-800 active:text-slate-300 font-bold">關閉</button>
+            <button id="confirm" value="confirm" class="bg-rose-300 text-slate-800 px-10 py-1 text-lg rounded-sm  m-2 hover:bg-rose-100 hover:text-rose-900 active:bg-rose-800 active:text-rose-300 font-bold">確認</button>
+        </form>
+    </dialog> -->
+<script>
+    const message = document.getElementById("message-section");
+    async function getlist(){
+        try{
+            const response = await fetch("/api/message");
+            if (!response.ok) {
+            throw new Error(`回應狀態：${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log(result);
+            return result;
+        }catch (error) {
+            console.error(error.message);
+            return null;
+        }
+    };
+    async function main(){
+        message.innerHTML = "";
+        if (!message) return;
+        const list = await getlist();
+        if (!list || !list["data"]) {
+            console.error("無法取得資料或資料格式錯誤");
+            return;
+        };
+        list["data"].forEach(x =>{
+            const messagebox = createMessageBox(x['id'],x["name"],x["content"],x["like_count"],x["time"],x["self"]);
+            message.appendChild(messagebox);
+
+        });
+    }
+    main();
+
+    const send = document.getElementById("send");
+    const contentInput = document.getElementById("content");
+    send.addEventListener("click",async(event)=>{
+        if (!contentInput.value.trim()){
+            alert('請勿留白');
+            event.preventDefault(); 
+            return;
+        }
+        try{
+            const response = await fetch("api/message",{
+                method:"POST",
+                headers:{
+                        "Content-Type":"application/json"
+                },
+                body:JSON.stringify({"content":contentInput.value.trim()})
+            });
+            if(response.ok){
+                contentInput.value = "";
+                await main();
+                scrollToLastMessage();
+            }   
+        }catch(e){
+            console.error("e");
+        }
+    })
+    function createMessageBox(id,name,content,time,likeCount,self){
+        const messagebox = document.createElement("div");
+            messagebox.classList.add("border-1", "m-2", "rounded-lg", "h-16", "flex", "flex-row", "items-center");
+
+            const nameTag = document.createElement("h1");
+            nameTag.classList.add("text-2xl", "w-1/12", "font-bold", "m-3");
+            nameTag.innerText = `${name}：`;
+
+            const contentSpan = document.createElement("span");
+            contentSpan.classList.add("w-10/12","text-xl");
+            contentSpan.innerText = content;
+
+            const buttomlist = document.createElement("div");
+            buttomlist.classList.add("w-1/12", "text-2xl", "font-bold", "flex", "flex-wrap", "gap-1", "p-2");
+
+            const likeButton  = document.createElement("button");
+            likeButton.classList.add("bg-slate-400",  "px-2", "py-1", "text-sm", "rounded-md",  "hover:bg-slate-300", "text-slate-800", "active:bg-slate-800", "active:text-slate-300", "font-bold");
+            likeButton.innerText = "LIKE!";
+
+            const deleButton  = document.createElement("button");
+            deleButton.classList.add("bg-slate-400",  "px-2", "py-1", "text-sm", "rounded-md",  "hover:bg-slate-300", "text-slate-800", "active:bg-slate-800", "active:text-slate-300", "font-bold");
+            deleButton.innerText = "Ｘ";
+
+            // 建構結構
+            buttomlist.appendChild(likeButton);
+            if(self){
+                buttomlist.appendChild(deleButton);
+                deleButton.addEventListener("click",async(e)=>{
+                    // const dialog = document.getElementById("dialog");
+                    // const yesBtn = document.getElementById("confirm");
+                    // const exitBtn = document.getElementById("exit");
+
+                    // dialog.showModal(); 
+                    // dialog.addEventListener('close', async(e) => {
+                    //     if(dialog.returnValue === "confirm"){
+                    //     try{
+                    //         const response = await fetch(`/api/message/${id}`,{
+                    //             method:'DELETE'
+                    //         });
+                    //         if (response.ok){
+                    //             alert("移除成功");
+                    //             await main();
+                    //             scrollToLastMessage();
+                    //         }
+                    //     }catch(e){
+                    //         console.error("e");
+                    //     }
+                    //     }
+                    // });
+                    if (!confirm("確定要移除嗎？")) {
+                            return; // 使用者取消，什麼都不做
+                        }
+                    try {
+                        const response = await fetch(`/api/message/${id}`, {
+                            method: 'DELETE'
+                        });
+                        if (response.ok) {
+                            alert("移除成功");
+                            await main();
+                        }
+                    } catch (e) {
+                        console.error("e");
+                    }
+                    
+                });
+                
+            };
+            messagebox.appendChild(nameTag);
+            messagebox.appendChild(contentSpan);
+            messagebox.appendChild(buttomlist);
+
+            return messagebox;
+
+    }
+    function scrollToLastMessage() {
+        // 找到最後一個 messagebox 元素
+        const lastMessage = message.lastElementChild;
+        if (lastMessage) {
+            lastMessage.scrollIntoView();
+        }
+    }
+</script>
