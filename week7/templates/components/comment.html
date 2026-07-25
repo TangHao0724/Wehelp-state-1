@@ -43,10 +43,7 @@
     const message = document.getElementById("message-section");
     async function getlist(){
         try{
-            const response = await fetch("http://127.0.0.1:3000/api/message",
-                {
-                    credentials: "include"
-                }
+            const response = await fetch("api/message"
             );
             if (!response.ok) {
             throw new Error(`回應狀態：${response.status}`);
@@ -85,9 +82,8 @@
             return;
         }
         try{
-            const response = await fetch("http://127.0.0.1:3000/api/message",{
+            const response = await fetch("api/message",{
                 method:"POST",
-                credentials: "include",
                 headers:{
                         "Content-Type":"application/json"
                 },
@@ -169,9 +165,8 @@
     }
     const tokenBtn = document.getElementById("token-btn").addEventListener("click",async(e)=>{
         try{
-            const response = await fetch("http://127.0.0.1:3000/api/token", {
+            const response = await fetch("api/token", {
                 method: "PUT",
-                credentials: "include"
             });
             if(response.ok){
                 const data = await response.json();
