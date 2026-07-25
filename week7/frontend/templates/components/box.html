@@ -1,0 +1,122 @@
+    <div class="relative w-3/5 min-h-screen">
+        <div class="absolute left-9/12 top-1/2 md:w-120 sm:w-80 flex flex-col gap-1 bg-stone-300 p-6 rounded-lg shadow-sm shadow-neutral-950 -translate-x-1/2 -translate-y-1/2" >
+            {% if data.is_err %}
+                <a href="/" class="bg-slate-400 px-6 py-1 rounded-sm text-center text-2xl hover:bg-slate-300 active:bg-slate-800 text-slate-800 hover:text-slate-800 active:text-slate-200 font-bold  ">
+                    <span>回到首頁</span>
+                </a>
+            {% else %}
+                <!-- <div id="navbar" class="flex flex-row gap-1 ">
+                    <button id="loginB"  class="rounded-t  bg-mist-500 w-full">
+                        <span>登入</span>
+                    </button>
+                    <button id="signupB" class="rounded-t bg-mist-500 w-full">
+                        <span>註冊</span>
+                    </button>
+                </div> -->
+                <section class="flex flex-col w-full mt-4">
+                    <span class="text-mist-600 font-bold text-4xl mt-1">
+                        登入
+                    </span>
+                    <form action="/login" method="post" id="login" class="flex flex-col gap-5 w-full my-3">
+                        <section>
+                            <label class="text-mist-800 font-bold text-2xl ">
+                                信箱：
+                            </label>
+                            <input type="text" name="email" id="login-email" class="border-1 rounded-sm w-full h-12 text-xl p-2">
+                        </section>
+                        <section>
+                            <label class="text-mist-800 font-bold text-2xl ">
+                                密碼：
+                            </label>
+                            <input type="password" name="password" id="login-password" class="border-1 rounded-sm w-full h-12 text-xl p-2">
+                        </section>
+                        <button type="submit" class="bg-slate-400 px-6 py-1 text-2xl rounded-sm hover:bg-slate-300 text-slate-800 active:bg-slate-800 active:text-slate-300 font-bold ">
+                            送出
+                        </button>
+                    </form>
+                </section>
+                <script>
+                    const loginform = document.getElementById("login");
+                    const loginPasswordInput = document.getElementById('login-password');
+                    const loginEmailInput = document.getElementById("login-email");
+
+                    loginform.addEventListener('submit', function(event) {
+
+                        if (!loginPasswordInput.value.trim()) {
+                            alert('請填寫密碼！');
+                            event.preventDefault(); 
+                            return;
+                        }
+                        if (!loginEmailInput.value.trim()) {
+                            alert('請填寫信箱！');
+                            event.preventDefault(); 
+                            return;
+                        }
+
+                    });
+                </script>
+
+                <section id="signup" class="flex flex-col mt-4 w-full">
+                    <span class="text-mist-600 font-bold text-4xl mt-1">
+                        註冊
+                    </span>
+                    <form action="/signup" method="post" id="signup-form" class="flex flex-col gap-5 w-full my-3">
+                        <section>
+                            <label class="text-mist-600 font-bold text-2xl ">
+                                名稱：
+                            </label>
+                            <input type="text" name="name" id="signup-name" class="border-1 rounded-sm w-full h-12 text-xl p-2">
+                        </section>
+                        <section>
+                            <label class="text-mist-800 font-bold text-2xl ">
+                                信箱：
+                            </label>
+                            <input type="text" name="email" id="signup-email" class="border-1 rounded-sm w-full h-12 text-xl p-2">
+                        </section>
+                        <section>
+                            <label class="text-mist-800 font-bold text-2xl ">
+                                密碼：
+                            </label>
+                            <input type="password" name="password" id="signup-password" class="border-1 rounded-sm w-full h-12 text-xl p-2">
+                        </section>
+
+                        <button type="submit" class="bg-slate-400 px-6 py-1 text-2xl rounded-sm hover:bg-slate-300 text-slate-800 active:bg-slate-800 active:text-slate-300 font-bold ">
+                            送出
+                        </button>
+                    </form>
+                </section>
+                <script>
+                    const signupForm = document.getElementById("signup-form");
+                    const signupNameInput = document.getElementById('signup-name');
+                    const signupPasswordInput = document.getElementById('signup-password');
+                    const signupEmailInput = document.getElementById("signup-email");
+
+                    signupForm.addEventListener('submit', function(event) {
+
+                        if (!signupPasswordInput.value.trim()) {
+                            alert('請填寫密碼！');
+                            event.preventDefault(); 
+                            return;
+                        }
+                        if (!signupNameInput.value.trim()) {
+                            alert('請填寫名稱！');
+                            event.preventDefault(); 
+                            return;
+                        }
+                        if (!signupEmailInput.value.trim()) {
+                            alert('請填寫信箱！');
+                            event.preventDefault(); 
+                            return;
+                        }
+                        
+                    });
+                </script>
+            {% endif %}
+        </div>
+    </div>
+    <div class=" w-2/5 min-h-screen relative  bg-stone-600 border-l-2 border-stone-800">
+        <div class="absolute bottom-1/2 left-1/12 flex flex-col  gap-3">
+            <span class="text-5xl ml-2 text-stone-100">{{ data.title }}</span>
+            <span class="text-2xl ml-2 text-stone-100">{{ data.content }}</span>
+        </div>
+    </div>
