@@ -50,12 +50,13 @@ https://wehelp.tw//exe/academy/DailyReport&filter=self (會被擋下，這什麼
 ### 產生連結的方法
 ``` js
 linkify:function(text){
+    // 檢查有沒有URL的regex(byNTH)
 		const urlRegex=/(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;\p{L}]*[-A-Z0-9+&@#\/%=~_|\p{L}])/igu;
 		return text.replace(urlRegex, function(url){
+      // 直接用字串組合，就只為了能在report內寫連結
 			return "<a rel=\"nofollow\" target=\"_blank\" class=\"linkify\" href=\""+url+"\">"+url+"</a>";
 		});
 	},
-	youtubify:function
 ```
 
 ### 送出清單的方法
@@ -93,9 +94,19 @@ linkify:function(text){
       }
     });
   },
+  
 ```
+### 關於這個漏洞的可能性
 
-
+#### 1.別相信前端輸入
+雖然前端看起來沒有檢查，但確實是，只要打開sources，就能找到網址fetch上去。寬鬆檢查也行。
+防君子不防小人。
+#### 2.後端有處裡(O)
+後端有確實過濾，
+``` html
+<a rel=\"nofollow\" target=\"_blank\" class=\"linkify\" href=\""></a><b>test</b><a>"\">"+url+"</a>
+```
+<a rel=\"nofollow\" target=\"_blank\" class=\"linkify\" href=\""+url+"\">"+url+"</a>
 
 ## 問題C 直接下載googlesheet
 
@@ -123,4 +134,5 @@ https://wehelp.tw/exe/user/Alumni?name=%E5%94%90%E7%A5%A5%E8%B1%AA
 
 ## notification
 這啥？
+
 ![](why.png)
