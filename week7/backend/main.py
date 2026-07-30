@@ -43,13 +43,27 @@ pool = pooling.MySQLConnectionPool(
     **config
 )
 
+# 寫連接池2
+config2 = {
+    "host": os.environ.get("DB2_URL"),
+    "user": os.environ.get("DB2_USER"),
+    "password": os.environ.get("DB2_PASSWORD"),
+    "database": "website2",
+}
+
+pool2 = pooling.MySQLConnectionPool(
+    pool_name="pool",
+    pool_size=6,
+    **config
+)
+
 app.add_middleware(
     SessionMiddleware,
     secret_key="wehelp",
     session_cookie="session",
     max_age=1800,
-    
 )
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:8000"],
@@ -57,6 +71,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 class session_data:
     def __init__(self,id:int,name:str,email:str):
         self.id = id

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>XSS 漏洞成因示範（教育用途）</title>
+<style>
+  body{font-family:-apple-system,"Microsoft JhengHei",sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;color:#222}
+  h1{font-size:1.4rem}
+  h2{font-size:1.1rem;margin-top:2rem;border-bottom:2px solid #eee;padding-bottom:4px}
+  textarea{width:100%;box-sizing:border-box;height:80px;font-family:monospace;font-size:14px;padding:8px}
+  button{margin-top:8px;padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:4px;cursor:pointer}
+  button:hover{background:#1d4ed8}
+  .result-box{margin-top:12px;padding:12px;border:1px solid #ddd;border-radius:4px;background:#fafafa;min-height:40px}
+  .label{font-size:12px;color:#666;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+  .vulnerable{border-left:4px solid #dc2626}
+  .safe{border-left:4px solid #16a34a}
+  .note{font-size:13px;color:#555;background:#fff8e1;padding:10px;border-radius:4px;margin-top:8px}
+  code{background:#f0f0f0;padding:1px 5px;border-radius:3px;font-size:13px}
+  .presets{margin:8px 0}
+  .presets button{background:#6b7280;margin-right:6px;font-size:12px;padding:5px 10px}
+</style>
+</head>
+<body>
+
+<h1>⚠️ XSS 漏洞成因示範（僅供本機測試教育用途）</h1>
+<p>這個頁面重現了你貼給我的 
+  <code>linkify()</code> 函式邏輯，讓你在
+  <strong>自己的電腦上</strong>安
+  全地觀察「未做輸出編碼」為什麼會導致 XSS，並對照正確修法。
+</p>
+
+<h2>輸入測試文字</h2>
+<textarea id="input">看看這個連結 https://example.com 還有 <b>這段文字</b></textarea>
+
+<div class="presets">
+  <button onclick="setVal('看看這個連結 https://example.com 還有 <b>這段文字</b>')">一般文字+URL+粗體</button>
+  <button onclick="setVal('<img src=x onerror=\'this.replaceWith(document.createTextNode(\\'⚠️ 這裡本來可以執行任意 JS\\'))\'>')">img onerror PoC</button>
+  <button onclick="setVal('正常心得：今天完成了 https://github.com 的練習')">純粹合法網址</button>
+</div>
+
+<button onclick="render()">渲染</button>
+
+<h2>❌ 原始版本（有漏洞）</h2>
+<p class="label">直接把 linkify() 結果丟進 innerHTML，跟你找到的網站做法一樣</p>
+<div id="vulnerable" class="result-box vulnerable"></div>
+
+<h2>✅ 修正版本（安全）</h2>
+<p class="label">先做 HTML escape，再用安全的方式產生連結，其餘文字保持純文字</p>
+<div id="safe" class="result-box safe"></div>
+
+<div class="note">
+💡 <strong>怎麼看懂這個示範：</strong><br>
+如果上方「原始版本」把 <code>&lt;b&gt;</code> 真的渲染成粗體字（而不是顯示成文字），或是 img PoC 那個按鈕讓文字被置換掉，就代表這段程式碼把使用者輸入當成 HTML 執行了——這就是 XSS 漏洞成立的證明。<br>
+下方「修正版本」則會把所有標籤原樣顯示成文字，只有真正的網址會變成安全連結。
+</div>
+
+<script>
+function setVal(v){
+  document.getElementById('input').value = v;
+  render();
+}
+
+// === 完全對照你原本貼的程式碼：有漏洞的版本 ===
+function linkify_vulnerable(text){
+  const urlRegex=/(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;\p{L}]*[-A-Z0-9+&@#\/%=~_|\p{L}])/igu;
+  return text.replace(urlRegex, function(url){
+    return "<a rel=\"nofollow\" target=\"_blank\" class=\"linkify\" href=\""+url+"\">"+url+"</a>";
+  });
+}
+
+// === 修正版本：先 escape 全部文字，再處理連結 ===
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function linkify_safe(text){
+  const escaped = escapeHtml(text); // 先把 < > & " ' 都轉成 entity
+  const urlRegex=/(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;\p{L}]*[-A-Z0-9+&@#\/%=~_|\p{L}])/igu;
+  return escaped.replace(urlRegex, function(url){
+    // escapeHtml 已經跑過，這裡的 url 是安全的純文字
+    return "<a rel=\"nofollow noopener\" target=\"_blank\" class=\"linkify\" href=\""+url+"\">"+url+"</a>";
+  });
+}
+
+function render(){
+  const text = document.getElementById('input').value;
+
+  // 有漏洞版本：直接塞 innerHTML（跟原站 showReport 做法相同）
+  document.getElementById('vulnerable').innerHTML = linkify_vulnerable(text);
+
+  // 安全版本：escape 過後才塞 innerHTML
+  document.getElementById('safe').innerHTML = linkify_safe(text);
+}
+
+render();
+</script>
+
+</body>
+</html>

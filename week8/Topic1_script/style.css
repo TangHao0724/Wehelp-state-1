@@ -1,0 +1,27 @@
+.async{
+    width: 1000px;
+    height: 60px;
+    background-color: brown;
+    color: burlywood;
+    font-size: 32px;
+    border: 3px solid rosybrown;
+    margin: 4px;
+}
+.normal{
+    width: 1000px;
+    height: 60px;
+    background-color: cadetblue;
+    color: skyblue;
+    font-size: 32px;
+    border: 3px solid darkblue;
+    margin: 4px;
+}
+.defer{
+    width: 1000px;
+    height: 60px;
+    background-color: lemonchiffon;
+    color: darkolivegreen;
+    font-size: 32px;
+    border: 3px solid darkslategrey;
+    margin: 4px;
+}
